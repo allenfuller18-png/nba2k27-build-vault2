@@ -900,7 +900,21 @@ function detail(id){
  <button class="btn primary bv-detail-btn" data-action="open-analysis" data-id="${esc(b.id)}">View full scouting analysis →</button>
  </div></div></div></div>`;
 }
-function compareView(){let opts=builds.map(b=>`<option value="${esc(b.id)}">${esc(b.height+' '+b.name)}${b.legend?' (Legend)':''}</option>`).join('');let aa=builds.find(x=>x.id===compareIds[0])||recSorted()[0],bb=builds.find(x=>x.id===compareIds[1])||recSorted()[1];compareIds=[aa.id,bb.id];let rows=[['REC Rating',aa.rec,bb.rec],['Defensive Rating',aa.def,bb.def],...ALL_STATS.map(s=>[s,aa.stats[s],bb.stats[s]])];let table=rows.map(([name,a,b])=>`<div class="compare-row"><div class="compare-cell">${esc(name)}</div><div class="compare-cell compare-val ${a>b?'win':''}">${a}</div><div class="compare-cell compare-val ${b>a?'win':''}">${b}</div></div>`).join('');return `<div class="section-title"><h2>Compare builds</h2><span>Find the better fit stat by stat</span></div><div class="comparison-selects"><div class="field"><label>Build A</label><select id="compare-a">${opts}</select></div><div class="field"><label>Build B</label><select id="compare-b">${opts}</select></div></div><div class="detail-shell"><div class="compare-grid"><div class="compare-head">Attribute</div><div class="compare-head" style="text-align:center">${esc(aa.name)}</div><div class="compare-head" style="text-align:center">${esc(bb.name)}</div>${table}</div></div>`}
+function compareView(){
+ let opts=builds.map(b=>`<option value="${esc(b.id)}">${esc(b.height+' '+b.name)}${b.legend?' (Legend)':''}</option>`).join('');
+ let aa=builds.find(x=>x.id===compareIds[0])||recSorted()[0],bb=builds.find(x=>x.id===compareIds[1])||recSorted()[1];
+ compareIds=[aa.id,bb.id];
+ // Physical dimensions are descriptive, not automatic wins: heavier is not necessarily better.
+ const physical=[
+  ['Height',aa.height||'—',bb.height||'—'],
+  ['Wingspan',aa.wingspan||'—',bb.wingspan||'—'],
+  ['Weight',Number.isFinite(Number(aa.weight))?aa.weight+' lbs':'—',Number.isFinite(Number(bb.weight))?bb.weight+' lbs':'—']
+ ];
+ const ratings=[['REC Rating',aa.rec,bb.rec],['Defensive Rating',aa.def,bb.def],...ALL_STATS.map(stat=>[stat,aa.stats[stat],bb.stats[stat]])];
+ const makeRow=([name,a,b],numeric=false)=>`<div class="compare-row"><div class="compare-cell">${esc(name)}</div><div class="compare-cell compare-val ${numeric&&a>b?'win':''}">${esc(a)}</div><div class="compare-cell compare-val ${numeric&&b>a?'win':''}">${esc(b)}</div></div>`;
+ const table=physical.map(row=>makeRow(row)).join('')+ratings.map(row=>makeRow(row,true)).join('');
+ return `<div class="section-title"><h2>Compare builds</h2><span>Size, ratings and attributes side by side</span></div><div class="comparison-selects"><div class="field"><label>Build A</label><select id="compare-a">${opts}</select></div><div class="field"><label>Build B</label><select id="compare-b">${opts}</select></div></div><div class="detail-shell"><div class="compare-grid"><div class="compare-head">Attribute</div><div class="compare-head" style="text-align:center">${esc(aa.name)}</div><div class="compare-head" style="text-align:center">${esc(bb.name)}</div>${table}</div></div>`;
+}
 function navigation(){return `<nav class="mobile-nav" aria-label="Quick navigation">${[['all','▦','Builds'],['rankings','▤','Ranks'],['legends','★','Legends'],['goats','🏆','GOATs'],['analysis','◈','Analysis'],['compare','⇄','Compare']].map(([id,ic,txt])=>`<button class="${tab===id?'active':''}" data-tab="${id}"><span>${ic}</span>${txt}</button>`).join('')}</nav>`}
 function render(preserveFocus=false){
  // Final roster check: old local/cloud backups cannot resurrect the removed 6'4 SF.
