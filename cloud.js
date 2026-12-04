@@ -28,7 +28,7 @@
     if (!Array.isArray(newBuilds) || !newBuilds.every(b => b && typeof b.name === 'string' && b.stats && typeof b.stats === 'object')) {
       throw new Error('The cloud record is not a valid build list.');
     }
-    builds = migrateCapBreakers(JSON.parse(JSON.stringify(newBuilds)));
+    builds = migrateVaultRoster(JSON.parse(JSON.stringify(newBuilds)));
     try { localStorage.setItem(KEY, JSON.stringify(builds)); } catch (_) {}
     currentId = null;
     if (typeof tab !== 'undefined') tab = 'all';
@@ -48,11 +48,11 @@
       const cloud = await getRemote();
       if (cloud) {
         revision = Number(cloud.revision);
-        const capMigrated = migrateCapBreakers(cloud.builds);
+        const capMigrated = migrateVaultRoster(cloud.builds);
         const needsCapMigration = JSON.stringify(capMigrated) !== JSON.stringify(cloud.builds);
         cloud.builds = capMigrated;
         // Add newly introduced preset builds while keeping the user's cloud edits.
-        const missingPresets = [GOAT_MAGIC_ID, 'b13', 'b14', 'b15']
+        const missingPresets = [GOAT_MAGIC_ID, 'b13', 'b15', 'b16']
           .filter(id => !cloud.builds.some(b => b.id === id))
           .map(id => INITIAL.find(b => b.id === id))
           .filter(Boolean);
@@ -116,7 +116,7 @@
       const cloud = await getRemote();
       if (cloud && Number(cloud.revision) > revision) {
         revision = Number(cloud.revision);
-        const migrated = migrateCapBreakers(cloud.builds);
+        const migrated = migrateVaultRoster(cloud.builds);
         const changed = JSON.stringify(migrated) !== JSON.stringify(cloud.builds);
         replaceBuilds(migrated);
         status = 'saved'; notifyCloud('Updated with your latest cloud changes ✓');
